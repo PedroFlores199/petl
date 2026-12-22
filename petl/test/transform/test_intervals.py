@@ -129,6 +129,26 @@ else:
         expect = ['bar', None]
         eq_(expect, actual)
 
+    def test_intervallookup_include_stop_float():
+
+        table = (('start', 'stop', 'value'),
+                 (1, 4, 'foo'),
+                 (2.5, 7, 'bar'),
+                 (7.5, 9, 'baz'))
+
+        lkp = intervallookup(table, 'start', 'stop', value='value',
+                             include_stop=True)
+
+        eq_(['foo'], lkp.search(2))
+        eq_(['foo', 'bar'], lkp.search(2.5))
+        eq_(['foo', 'bar'], lkp.search(4))
+        eq_(['bar'], lkp.search(4.5))
+        eq_([], lkp.search(9.5))
+        eq_(['foo'], lkp.search(0.5, 1))
+        eq_(['bar'], lkp.search(4.5, 7.2))
+        eq_([], lkp.search(7.1, 7.4))
+        eq_(['baz'], lkp.search(9, 9.5))
+
     def test_intervallookupone():
 
         table = (('start', 'stop', 'value'),
@@ -1037,6 +1057,22 @@ else:
                                   lstart='begin', lstop='end',
                                   rstart='start', rstop='stop')
 
+        ieq(expect, actual)
+        ieq(expect, actual)
+
+    def test_subtract_include_stop_float():
+
+        left = (('begin', 'end', 'label'),
+                (1, 4, 'apple'),
+                (5.0, 5.5, 'orange'))
+        right = (('start', 'stop', 'value'),
+                 (4.5, 4.8, 'foo'),
+                 (6.0, 7.0, 'bar'))
+        expect = left
+        actual = intervalsubtract(left, right,
+                                  lstart='begin', lstop='end',
+                                  rstart='start', rstop='stop',
+                                  include_stop=True)
         ieq(expect, actual)
         ieq(expect, actual)
 
